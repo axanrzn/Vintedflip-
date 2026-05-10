@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#00ff87">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VintedFlip">
+<title>VintedFlip</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a; --card: #131313; --card2: #181818; --border: #222;
+  --accent: #00ff87; --accent2: #ff6b35; --text: #f0f0f0; --muted: #555;
+  --green: #00ff87; --red: #ff4455; --yellow: #ffd166; --purple: #b48ef7;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; display:flex; flex-direction:column; max-width:480px; margin:0 auto; }
+.topbar { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 12px; padding-top:calc(16px + env(safe-area-inset-top,0px)); background:var(--bg); border-bottom:1px solid var(--border); flex-shrink:0; }
+.logo { font-size:18px; font-weight:800; letter-spacing:-0.5px; }
+.logo span { color:var(--accent); }
+.budget-pill { font-family:'DM Mono',monospace; font-size:12px; background:var(--card); border:1px solid var(--border); padding:6px 12px; border-radius:20px; color:var(--accent); }
+.tabs { display:flex; background:var(--bg); border-bottom:1px solid var(--border); flex-shrink:0; }
+.tab { flex:1; padding:12px 4px; text-align:center; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.pages { flex:1; overflow:hidden; position:relative; }
+.page { display:none; height:100%; overflow-y:auto; padding:16px; padding-bottom:calc(16px + var(--safe-bottom)); }
+.page.active { display:block; }
+.stats-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.stat-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; position:relative; overflow:hidden; }
+.stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent); }
+.stat-card.y::before { background:var(--yellow); }
+.stat-card.o::before { background:var(--accent2); }
+.stat-card.p::before { background:var(--purple); }
+.stat-label { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.stat-val { font-size:22px; font-weight:800; font-family:'DM Mono',monospace; letter-spacing:-1px; color:var(--green); }
+.stat-val.y { color:var(--yellow); } .stat-val.o { color:var(--accent2); } .stat-val.p { color:var(--purple); }
+.stat-sub { font-size:10px; color:var(--muted); margin-top:3px; font-family:'DM Mono',monospace; }
+.article-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px; }
+.article-card.vendu { opacity:0.6; }
+.ac-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+.ac-nom { font-size:14px; font-weight:700; flex:1; padding-right:8px; line-height:1.3; }
+.ac-marge { font-family:'DM Mono',monospace; font-size:13px; font-weight:600; }
+.ac-marge.pos { color:var(--green); } .ac-marge.neg { color:var(--red); }
+.ac-actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.tag { display:inline-flex; align-items:center; padding:3px 9px; border-radius:20px; font-size:10px; font-weight:700; font-family:'Syne',sans-serif; }
+.tag-stussy { background:#1a1a2e; color:#7b8cde; border:1px solid #7b8cde33; }
+.tag-ralph { background:#1a2e1a; color:#5cb85c; border:1px solid #5cb85c33; }
+.tag-ua { background:#2e1a1a; color:#d9534f; border:1px solid #d9534f33; }
+.tag-autre { background:#2a2a1a; color:#f0ad4e; border:1px solid #f0ad4e33; }
+.tag-stock { background:#1e1a00; color:var(--yellow); border:1px solid #ffd16633; }
+.tag-listed { background:#1a1030; color:var(--purple); border:1px solid #b48ef733; }
+.tag-vendu { background:#0a2010; color:var(--green); border:1px solid #00ff8733; }
+.btn { border:none; border-radius:8px; cursor:pointer; font-family:'Syne',sans-serif; font-weight:700; font-size:11px; padding:7px 12px; transition:all 0.15s; white-space:nowrap; }
+.btn-green { background:var(--accent); color:#000; }
+.btn-outline { background:transparent; border:1px solid var(--border); color:var(--muted); }
+.btn-purple { background:transparent; border:1px solid var(--purple); color:var(--purple); }
+.btn-yellow { background:transparent; border:1px solid var(--yellow); color:var(--yellow); }
+.btn-red { background:transparent; border:1px solid #ff445544; color:var(--red); }
+.form-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+.fg { margin-bottom:12px; }
+.fg label { display:block; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+.fg input, .fg select { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:11px 13px; border-radius:9px; font-family:'DM Mono',monospace; font-size:14px; outline:none; -webkit-appearance:none; }
+.fg input:focus, .fg select:focus { border-color:var(--accent); }
+.fg select option { background:#111; }
+.fg-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.btn-full { width:100%; padding:13px; font-size:14px; border-radius:10px; }
+.calc-results { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.result-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; }
+.r-label { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+.r-val { font-size:18px; font-weight:800; font-family:'DM Mono',monospace; }
+.strat-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:10px; }
+.strat-card h3 { font-size:13px; font-weight:800; margin-bottom:12px; color:var(--accent); }
+.strat-card.o h3 { color:var(--accent2); } .strat-card.y h3 { color:var(--yellow); } .strat-card.p h3 { color:var(--purple); }
+.strat-item { display:flex; gap:8px; margin-bottom:9px; font-size:12px; line-height:1.5; color:#ccc; }
+.strat-item::before { content:'→'; color:var(--accent); font-weight:700; flex-shrink:0; }
+.strat-card.o .strat-item::before { color:var(--accent2); } .strat-card.y .strat-item::before { color:var(--yellow); } .strat-card.p .strat-item::before { color:var(--purple); }
+.empty { text-align:center; padding:40px 20px; color:var(--muted); font-size:13px; line-height:1.6; }
+.empty .icon { font-size:36px; margin-bottom:10px; }
+.modal-overlay { display:none; position:fixed; inset:0; background:#000a; z-index:100; justify-content:center; align-items:flex-end; }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--card2); border:1px solid var(--border); border-radius:20px 20px 0 0; padding:24px 20px calc(24px + var(--safe-bottom)); width:100%; max-width:480px; }
+.modal h3 { font-size:15px; font-weight:800; margin-bottom:16px; }
+.sh { font-size:10px; text-transform:uppercase; letter-spacing:2px; color:var(--muted); font-weight:700; margin-bottom:10px; margin-top:4px; }
+.install-banner { background:linear-gradient(135deg,#00ff8722,#00ff8711); border:1px solid #00ff8744; border-radius:12px; padding:14px 16px; margin-bottom:14px; font-size:12px; line-height:1.6; color:#ccc; }
+.install-banner strong { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">VINTED<span>FLIP</span></div>
+  <div class="budget-pill" id="budgetPill">Budget : 150,00 €</div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('dashboard')">📊 Stats</div>
+  <div class="tab" onclick="showTab('stock')">📦 Stock</div>
+  <div class="tab" onclick="showTab('ajouter')">➕ Ajouter</div>
+  <div class="tab" onclick="showTab('strat')">🧠 Strat</div>
+</div>
+<div class="pages">
+  <div class="page active" id="page-dashboard">
+    <div id="installBanner" class="install-banner" style="display:none">
+      <strong>📱 Installer sur ton tel</strong><br>
+      <strong style="color:var(--yellow)">iPhone Safari :</strong> ⎙ Partager → "Sur l'écran d'accueil"<br>
+      <strong style="color:var(--yellow)">Android Chrome :</strong> Menu ⋮ → "Ajouter à l'écran d'accueil"
+    </div>
+    <div class="sh">Résumé</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Investi</div><div class="stat-val" id="sInvesti">0,00 €</div><div class="stat-sub" id="sNbAchats">0 article(s)</div></div>
+      <div class="stat-card y"><div class="stat-label">En stock</div><div class="stat-val y" id="sStock">0,00 €</div><div class="stat-sub" id="sNbStock">0 article(s)</div></div>
+      <div class="stat-card o"><div class="stat-label">Revenus</div><div class="stat-val o" id="sRevenu">0,00 €</div><div class="stat-sub" id="sNbVentes">0 vente(s)</div></div>
+      <div class="stat-card p"><div class="stat-label">Profit net</div><div class="stat-val p" id="sProfit">0,00 €</div><div class="stat-sub" id="sROI">ROI : —</div></div>
+    </div>
+    <div class="sh">⚡ Calc rapide</div>
+    <div class="form-card">
+      <div class="fg-row">
+        <div class="fg"><label>Achat (€)</label><input type="number" id="cAchat" placeholder="8" oninput="calcQ()" inputmode="decimal"></div>
+        <div class="fg"><label>Vente visée (€)</label><input type="number" id="cVente" placeholder="25" oninput="calcQ()" inputmode="decimal"></div>
+      </div>
+      <div class="calc-results">
+        <div class="result-box"><div class="r-label">Profit net</div><div class="r-val" id="rProfit" style="color:var(--green)">—</div></div>
+        <div class="result-box"><div class="r-label">Marge</div><div class="r-val" id="rMarge" style="color:var(--yellow)">—</div></div>
+        <div class="result-box"><div class="r-label">Coût total</div><div class="r-val" id="rCout" style="color:var(--red)">—</div></div>
+        <div class="result-box"><div class="r-label">Verdict</div><div class="r-val" id="rVerdict">—</div></div>
+      </div>
+      <p style="font-size:10px;color:var(--muted);margin-top:8px">Commission 5% + livraison 3,95€ + emballage 0,50€</p>
+    </div>
+  </div>
+  <div class="page" id="page-stock">
+    <div class="sh">Articles</div>
+    <div id="stockList"></div>
+  </div>
+  <div class="page" id="page-ajouter">
+    <div class="sh">Nouvel article</div>
+    <div class="form-card">
+      <div class="fg"><label>Nom</label><input type="text" id="fNom" placeholder="Ex: Tee Stussy World Tour L"></div>
+      <div class="fg"><label>Marque</label>
+        <select id="fMarque">
+          <option value="stussy">Stussy</option>
+          <option value="ralph">Ralph Lauren</option>
+          <option value="ua">Under Armour</option>
+          <option value="autre">Autre</option>
+        </select>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Achat (€)</label><input type="number" id="fAchat" placeholder="8" inputmode="decimal"></div>
+        <div class="fg"><label>Vente visée (€)</label><input type="number" id="fVente" placeholder="25" inputmode="decimal"></div>
+      </div>
+      <div class="fg"><label>Taille</label><input type="text" id="fTaille" placeholder="M / L / XL"></div>
+      <button class="btn btn-green btn-full" onclick="addArticle()">+ Ajouter au stock</button>
+    </div>
+  </div>
+  <div class="page" id="page-strat">
+    <div class="strat-card"><h3>🎯 Où acheter</h3>
+      <div class="strat-item">Vinted : filtre marque + taille, achète tôt le matin.</div>
+      <div class="strat-item">Leboncoin & Facebook Marketplace : vendeurs qui vident placards.</div>
+      <div class="strat-item">Vide-greniers : Stussy/Ralph à 2–5€, revendus 20–40€. Mine d'or à Marseille.</div>
+      <div class="strat-item">Depop : deals en GBP souvent sous-cotés.</div>
+    </div>
+    <div class="strat-card o"><h3>💰 Prix par marque</h3>
+      <div class="strat-item">Stussy : achat 5–15€ → revente 20–50€ (vintage = x2)</div>
+      <div class="strat-item">Ralph Lauren : achat 5–12€ → revente 18–40€ (polo logo &gt; col rond)</div>
+      <div class="strat-item">Under Armour : achat 3–8€ → revente 12–25€</div>
+      <div class="strat-item">Vise min. +10€ net. Évite XS et XXL.</div>
+    </div>
+    <div class="strat-card y"><h3>📸 Annonces</h3>
+      <div class="strat-item">Fond blanc, bonne lumière. Photo debout + à plat.</div>
+      <div class="strat-item">Titre : Marque + modèle + couleur + taille.</div>
+      <div class="strat-item">Publie entre 18h–21h. Réponds vite aux messages.</div>
+      <div class="strat-item">Pas vendu en 3 sem : baisse de 10%.</div>
+    </div>
+    <div class="strat-card p"><h3>⚙️ Budget 150€</h3>
+      <div class="strat-item">Max 45€ sur un seul article (30% du budget).</div>
+      <div class="strat-item">Vise 10–15 articles en rotation. Réinvestis 80% des profits.</div>
+      <div class="strat-item">Dès 500€ de CA : déclare en micro-entrepreneur.</div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <h3>Marquer comme vendu</h3>
+    <div class="fg"><label>Prix de vente réel (€)</label><input type="number" id="modalPrix" placeholder="Ex: 28" inputmode="decimal"></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-green" style="flex:1;padding:13px" onclick="confirmVendu()">✓ Confirmer</button>
+      <button class="btn btn-outline" style="flex:1;padding:13px" onclick="closeModal()">Annuler</button>
+    </div>
+  </div>
+</div>
+<script>
+let articles = JSON.parse(localStorage.getItem('vf2') || '[]');
+let pendingVenduId = null;
+const BUDGET = 150;
+function save() { localStorage.setItem('vf2', JSON.stringify(articles)); }
+function fmt(n) { return (isNaN(n)?0:n).toFixed(2).replace('.',',')+' €'; }
+function calcNet(a,v) { return v-a-(v*0.05)-3.95-0.50; }
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['dashboard','stock','ajouter','strat'][i]===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+  if(name==='stock') renderStock();
+  if(name==='dashboard') updateStats();
+}
+function calcQ() {
+  const a=parseFloat(document.getElementById('cAchat').value)||0;
+  const v=parseFloat(document.getElementById('cVente').value)||0;
+  if(!a||!v) return;
+  const cout=a+(v*0.05)+3.95+0.50;
+  const profit=v-cout;
+  document.getElementById('rCout').textContent=fmt(cout);
+  document.getElementById('rProfit').textContent=fmt(profit);
+  document.getElementById('rProfit').style.color=profit>0?'var(--green)':'var(--red)';
+  document.getElementById('rMarge').textContent=(profit/cout*100).toFixed(0)+'%';
+  document.getElementById('rVerdict').textContent=profit>=10?'✅':profit>0?'⚠️':'❌';
+}
+function addArticle() {
+  const nom=document.getElementById('fNom').value.trim();
+  const marque=document.getElementById('fMarque').value;
+  const achat=parseFloat(document.getElementById('fAchat').value);
+  const vente=parseFloat(document.getElementById('fVente').value);
+  const taille=document.getElementById('fTaille').value.trim();
+  if(!nom||!achat||!vente){alert('Remplis le nom, achat et vente.');return;}
+  articles.unshift({id:Date.now(),nom,marque,achat,vente,taille,statut:'stock',venduA:null});
+  save(); updateStats();
+  ['fNom','fAchat','fVente','fTaille'].forEach(id=>document.getElementById(id).value='');
+  const btn=document.querySelector('#page-ajouter .btn-green');
+  btn.textContent='✓ Ajouté !'; btn.style.background='#00cc6a';
+  setTimeout(()=>{btn.textContent='+ Ajouter au stock';btn.style.background='';},1500);
+}
+function renderStock() {
+  const el=document.getElementById('stockList');
+  if(!articles.length){el.innerHTML='<div class="empty"><div class="icon">📦</div>Aucun article.<br>Ajoute ton premier achat ➕</div>';return;}
+  const tagMap={stussy:'tag-stussy',ralph:'tag-ralph',ua:'tag-ua',autre:'tag-autre'};
+  const lblMap={stussy:'Stussy',ralph:'Ralph Lauren',ua:'Under Armour',autre:'Autre'};
+  const stMap={stock:'tag-stock',listed:'tag-listed',vendu:'tag-vendu'};
+  const stLbl={stock:'En stock',listed:'Listé ✓',vendu:'Vendu ✓'};
+  el.innerHTML=articles.map(a=>{
+    const net=calcNet(a.achat,a.statut==='vendu'?a.venduA:a.vente);
+    const nc=net>=10?'pos':net>0?'':'neg';
+    const va=a.statut==='vendu'?`${fmt(a.venduA)} <span style="font-size:10px;color:var(--muted)">(réel)</span>`:fmt(a.vente);
+    return `<div class="article-card ${a.statut==='vendu'?'vendu':''}">
+      <div class="ac-top">
+        <div class="ac-nom">${a.nom}${a.taille?` <span style="color:var(--muted);font-size:12px">${a.taille}</span>`:''}</div>
+        <span class="tag ${stMap[a.statut]}">${stLbl[a.statut]}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span class="tag ${tagMap[a.marque]}">${lblMap[a.marque]}</span>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">Achat: <span style="color:var(--text)">${fmt(a.achat)}</span> | Vente: ${va}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+        <div class="ac-marge ${nc}">Net : ${fmt(net)}</div>
+        <div class="ac-actions">
+          ${a.statut!=='vendu'?`<button class="btn btn-green" onclick="openModal(${a.id})">Vendu</button>`:''}
+          ${a.statut==='stock'?`<button class="btn btn-purple" onclick="toggleListed(${a.id})">Lister</button>`:''}
+          ${a.statut==='listed'?`<button class="btn btn-yellow" onclick="toggleListed(${a.id})">Dé-lister</button>`:''}
+          <button class="btn btn-red" onclick="del(${a.id})">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleListed(id){const a=articles.find(x=>x.id===id);if(a)a.statut=a.statut==='listed'?'stock':'listed';save();renderStock();}
+function del(id){if(!confirm('Supprimer ?'))return;articles=articles.filter(x=>x.id!==id);save();renderStock();updateStats();}
+function openModal(id){pendingVenduId=id;document.getElementById('modalPrix').value='';document.getElementById('modalOverlay').classList.add('open');}
+function closeModal(e){if(!e||e.target===document.getElementById('modalOverlay'))document.getElementById('modalOverlay').classList.remove('open');}
+function confirmVendu(){
+  const prix=parseFloat(document.getElementById('modalPrix').value);
+  if(!prix||prix<=0){alert('Entre un prix valide.');return;}
+  const a=articles.find(x=>x.id===pendingVenduId);
+  if(a){a.statut='vendu';a.venduA=prix;}
+  save();renderStock();updateStats();
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+function updateStats(){
+  const inv=articles.reduce((s,a)=>s+a.achat,0);
+  const si=articles.filter(a=>a.statut!=='vendu');
+  const v=articles.filter(a=>a.statut==='vendu');
+  const rev=v.reduce((s,a)=>s+(a.venduA||0),0);
+  const prof=v.reduce((s,a)=>s+calcNet(a.achat,a.venduA),0);
+  const roi=inv>0?((prof/inv)*100).toFixed(0)+'%':'—';
+  const br=BUDGET-inv+rev;
+  document.getElementById('sInvesti').textContent=fmt(inv);
+  document.getElementById('sNbAchats').textContent=articles.length+' article(s)';
+  document.getElementById('sStock').textContent=fmt(si.reduce((s,a)=>s+a.achat,0));
+  document.getElementById('sNbStock').textContent=si.length+' article(s)';
+  document.getElementById('sRevenu').textContent=fmt(rev);
+  document.getElementById('sNbVentes').textContent=v.length+' vente(s)';
+  document.getElementById('sProfit').textContent=fmt(prof);
+  document.getElementById('sProfit').style.color=prof>=0?'var(--purple)':'var(--red)';
+  document.getElementById('sROI').textContent='ROI : '+roi;
+  document.getElementById('budgetPill').textContent='Budget : '+fmt(br);
+  document.getElementById('budgetPill').style.color=br<30?'var(--red)':'var(--accent)';
+}
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+if(!isStandalone){document.getElementById('installBanner').style.display='block';}
+updateStats();
+</script>
+</body>
+</html>
